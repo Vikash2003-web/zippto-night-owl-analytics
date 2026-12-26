@@ -1,0 +1,147 @@
+{
+  "report_version": "1.0",
+  "created_at": "2026-12-23T20:23:32+05:30",
+  "scope": "Canonical order reconciliation only; no EDA or business analysis.",
+  "source": {
+    "input_dataset": "data/processed/orders.csv",
+    "input_rows": 337190,
+    "input_sha256": "f4d4157808f11d5ec51c03e70adfe1e26b68edcb782fc4918fff41836f230e1a",
+    "raw_dataset_modified": false,
+    "cleaned_input_modified": false
+  },
+  "matching_rule": {
+    "key": "order_id",
+    "source_systems_required": [
+      "app",
+      "legacy_pos"
+    ],
+    "business_fields_compared": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "rider_id",
+      "city",
+      "created_at",
+      "status",
+      "gmv",
+      "discount",
+      "delivery_fee",
+      "promo_code",
+      "promised_minutes",
+      "delivered_minutes",
+      "is_test"
+    ],
+    "source_system_excluded_from_comparison": true,
+    "exact_rule": "For an ID with exactly two rows, require the pair to include app and legacy_pos and require every non-source_system field to match.",
+    "representative": "Retain the app row as canonical representative; source_systems records both origins.",
+    "conflicts": "Quarantine all source rows for any repeated ID that fails the full-field match rule; do not select a winner."
+  },
+  "reconciliation_metrics": {
+    "input_rows": 337190,
+    "canonical_logical_orders": 335647,
+    "cross_system_duplicate_groups": 1543,
+    "refund_groups": 50,
+    "quarantined_records": 0,
+    "quarantined_groups": 0,
+    "final_analytical_row_count": 335647,
+    "cross_system_source_rows_collapsed": 1543,
+    "row_accounting": "canonical rows + quarantined source rows = input rows - one extra row per verified cross-system duplicate group."
+  },
+  "duplicate_review": {
+    "repeated_ids_in_input": 1543,
+    "affected_input_rows": 3086,
+    "rows_per_repeated_id": {
+      "2": 1543
+    },
+    "matching_cross_system_groups": 1543,
+    "conflicting_groups": 0,
+    "identical_duplicate_groups_in_input": 0,
+    "status_conflict_groups": 0,
+    "gmv_conflict_groups": 0,
+    "discount_conflict_groups": 0,
+    "timestamp_conflict_groups": 0,
+    "all_business_fields_match_in_collapsed_groups": true
+  },
+  "input_status_counts": {
+    "DELIVERED": 318436,
+    "REFUNDED": 10055,
+    "CANCELLED": 8699
+  },
+  "canonical_status_counts": {
+    "DELIVERED": 316981,
+    "REFUNDED": 10005,
+    "CANCELLED": 8661
+  },
+  "refund_preservation": {
+    "input_refund_rows": 10055,
+    "canonical_refund_records": 10005,
+    "cross_system_refund_groups": 50,
+    "canonical_negative_gmv_refund_rows": 10005,
+    "negative_gmv_preserved": true,
+    "refund_rows_quarantined": 0
+  },
+  "test_order_count_reconciliation": {
+    "raw_is_test_true_rows": 917,
+    "raw_exact_duplicate_rows_removed_before_test_filter": 1133,
+    "test_rows_overlapping_exact_duplicate_removal": 6,
+    "test_rows_after_exact_dedup": 911,
+    "test_rows_removed_by_test_filter": 911,
+    "overlap_status_counts": {
+      "DELIVERED": 5,
+      "CANCELLED": 1
+    },
+    "raw_test_status_counts": {
+      "DELIVERED": 886,
+      "CANCELLED": 31
+    },
+    "explanation": "917 counts raw rows flagged is_test=true. Six of these rows were already removed by the preceding exact-row deduplication (five delivered and one cancelled), leaving 911 for the later test filter."
+  },
+  "outputs": {
+    "canonical_orders": "canonical_orders.csv",
+    "quarantined_conflicts": "quarantined_order_conflicts.csv",
+    "reconciliation_report": "order_reconciliation_report.json",
+    "canonical_rows": 335647,
+    "quarantined_rows": 0,
+    "canonical_columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "rider_id",
+      "city",
+      "created_at",
+      "source_system",
+      "status",
+      "gmv",
+      "discount",
+      "delivery_fee",
+      "promo_code",
+      "promised_minutes",
+      "delivered_minutes",
+      "is_test",
+      "source_systems"
+    ],
+    "quarantine_columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "rider_id",
+      "city",
+      "created_at",
+      "source_system",
+      "status",
+      "gmv",
+      "discount",
+      "delivery_fee",
+      "promo_code",
+      "promised_minutes",
+      "delivered_minutes",
+      "is_test",
+      "source_systems",
+      "quarantine_reason"
+    ],
+    "sha256": {
+      "canonical_orders.csv": "4cc9a1e5b848453721fd25c3d4fa96f98909a21ad88b0a3a5cac8d0f35d2e253",
+      "quarantined_order_conflicts.csv": "c5aba4759751753a0a3b36233bbe8bd5e629a68e75111d06ab6cd0ed31fea8da"
+    }
+  }
+}

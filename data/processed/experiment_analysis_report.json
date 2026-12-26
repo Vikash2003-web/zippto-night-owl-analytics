@@ -1,0 +1,411 @@
+{
+  "report_version": "1.0",
+  "analysis": "M4 experiment analysis; user-level assignment and inference.",
+  "analysis_period": {
+    "start_ist": "2026-09-28 00:00:00+05:30",
+    "end_date_inclusive": "2026-11-23",
+    "night_definition": "[00:00,04:00) IST",
+    "complete_weeks": 8,
+    "partial_final_week": 9,
+    "latest_input_timestamp_ist": "2026-11-23 05:03:47+05:30"
+  },
+  "experiment_design": {
+    "treatment": "free_delivery",
+    "control": "control",
+    "randomization_unit": "customer/user",
+    "analysis_unit": "one row per assigned user; order metrics aggregated to user",
+    "denominator": "All 42,000 distinct assigned users, including users with no night orders."
+  },
+  "randomization_check": {
+    "assigned_users": 42000,
+    "groups": {
+      "control": {
+        "users": 20902,
+        "share": 0.49766666666666665
+      },
+      "free_delivery": {
+        "users": 21098,
+        "share": 0.5023333333333333
+      }
+    },
+    "expected_users_per_group": 21000.0,
+    "sample_ratio_test": {
+      "method": "Two-sided normal approximation to a 50:50 binomial sample-ratio test",
+      "z_statistic": 0.9563820714895624,
+      "p_value": 0.33887923920749075
+    },
+    "assignment_rows": 42000,
+    "duplicate_assignment_customer_ids": 0,
+    "missing_assignment_fields": {
+      "customer_id": 0,
+      "experiment_group": 0,
+      "assigned_at": 0
+    },
+    "customer_rows": 42000,
+    "duplicate_customer_ids": 0,
+    "assigned_users_missing_customer_record": 0,
+    "customer_characteristics_available": [
+      "city",
+      "signup_date (compared as days from signup to assignment)"
+    ],
+    "customer_city_timing": "City is taken from the supplied customers.csv snapshot; no historical city-at-assignment value is available.",
+    "customer_characteristics_unavailable": [
+      "Age, gender, income, and other demographic/behavioral covariates are not supplied."
+    ],
+    "city_balance": [
+      {
+        "city": "Bengaluru",
+        "control_users": 7119,
+        "control_share": 0.340589417280643,
+        "free_delivery_users": 7255,
+        "free_delivery_share": 0.34387145701014316,
+        "share_difference_percentage_points": 0.32820397295001413,
+        "standardized_mean_difference": 0.006917475525197766
+      },
+      {
+        "city": "Gurugram",
+        "control_users": 3798,
+        "control_share": 0.18170509999043155,
+        "free_delivery_users": 3729,
+        "free_delivery_share": 0.1767466110531804,
+        "share_difference_percentage_points": -0.49584889372511487,
+        "standardized_mean_difference": -0.012928173862391463
+      },
+      {
+        "city": "Hyderabad",
+        "control_users": 3731,
+        "control_share": 0.17849966510381782,
+        "free_delivery_users": 3727,
+        "free_delivery_share": 0.17665181533794672,
+        "share_difference_percentage_points": -0.18478497658711013,
+        "standardized_mean_difference": -0.004835338540512186
+      },
+      {
+        "city": "Mumbai",
+        "control_users": 6254,
+        "control_share": 0.2992058176251077,
+        "free_delivery_users": 6387,
+        "free_delivery_share": 0.3027301165987297,
+        "share_difference_percentage_points": 0.3524298973622053,
+        "standardized_mean_difference": 0.007683587957362406
+      }
+    ],
+    "signup_tenure_balance": {
+      "control_mean_days": 256.56879724428285,
+      "control_sd_days": 115.80064472889974,
+      "free_delivery_mean_days": 253.61716750402883,
+      "free_delivery_sd_days": 115.24665537531642,
+      "mean_difference_days": -2.9516297402540204,
+      "standardized_mean_difference": -0.02554993072266113
+    },
+    "maximum_absolute_city_smd": 0.012928173862391463,
+    "conclusion": "Group sizes are close to 50:50 and available city/signup-tenure characteristics are balanced (all absolute SMDs < 0.1)."
+  },
+  "outcomes": {
+    "night_delivered_orders": 29343,
+    "groups": {
+      "control": {
+        "assigned_users": 20902,
+        "night_converting_users": 4426,
+        "night_conversion_rate": 0.2117500717634676,
+        "night_orders": 13589,
+        "night_orders_per_assigned_user": 0.6501291742416994,
+        "night_orders_per_converting_user": 3.070266606416629,
+        "night_gmv_inr": 6448561.05,
+        "night_aov_gmv_inr": 474.54272205460296,
+        "discount_inr": 149115.63999999998,
+        "discount_per_order_inr": 10.97326072558687,
+        "delivery_fee_inr": 339725.0,
+        "delivery_fee_per_order_inr": 25.0,
+        "net_revenue_inr": 1725603.0299999998,
+        "net_revenue_per_order_inr": 126.98528442122303,
+        "rider_cost_inr": 788162.0,
+        "packaging_cost_inr": 95123.0,
+        "allocated_night_store_cost_inr": 955308.38,
+        "order_attributed_contribution_margin_inr": -112990.35,
+        "contribution_margin_per_assigned_user_inr": -5.405719548368578,
+        "contribution_margin_per_night_order_inr": -8.31483920818309
+      },
+      "free_delivery": {
+        "assigned_users": 21098,
+        "night_converting_users": 4542,
+        "night_conversion_rate": 0.21528106929566784,
+        "night_orders": 15754,
+        "night_orders_per_assigned_user": 0.74670584889563,
+        "night_orders_per_converting_user": 3.468516072214883,
+        "night_gmv_inr": 7491593.210000001,
+        "night_aov_gmv_inr": 475.53594071346964,
+        "discount_inr": 168963.30000000002,
+        "discount_per_order_inr": 10.72510473530532,
+        "delivery_fee_inr": 0.0,
+        "delivery_fee_per_order_inr": 0.0,
+        "net_revenue_inr": 1610978.4700000002,
+        "net_revenue_per_order_inr": 102.25837692014727,
+        "rider_cost_inr": 913732.0,
+        "packaging_cost_inr": 110278.0,
+        "allocated_night_store_cost_inr": 1105491.62,
+        "order_attributed_contribution_margin_inr": -518523.15,
+        "contribution_margin_per_assigned_user_inr": -24.57688643473315,
+        "contribution_margin_per_night_order_inr": -32.91374571537388
+      }
+    },
+    "conversion": {
+      "control": {
+        "assigned_users": 20902,
+        "night_converting_users": 4426,
+        "rate": 0.2117500717634676,
+        "ci95_wilson": [
+          0.20626471990581902,
+          0.21734135575965607
+        ]
+      },
+      "free_delivery": {
+        "assigned_users": 21098,
+        "night_converting_users": 4542,
+        "rate": 0.21528106929566784,
+        "ci95_wilson": [
+          0.20978706654727888,
+          0.2208787346620477
+        ]
+      },
+      "difference_percentage_points": 0.3530997532200236,
+      "difference_ci95_percentage_points_newcombe": [
+        -0.43077857232124755,
+        1.1368276559782273
+      ],
+      "relative_lift_percent": 1.6675307369645065,
+      "relative_lift_ci95_percent": [
+        -1.997288573990208,
+        5.469396262115933
+      ],
+      "test": {
+        "method": "Two-sided two-proportion z test on user-level binary conversion",
+        "z_statistic": 0.8829200723548178,
+        "p_value": 0.37727945772138965
+      }
+    },
+    "night_orders_per_assigned_user": {
+      "control_mean": 0.6501291742416994,
+      "free_delivery_mean": 0.74670584889563,
+      "difference_free_minus_control": 0.0965766746539306,
+      "difference_ci95": [
+        0.06696087866651915,
+        0.12619247064134206
+      ],
+      "control_ci95": [
+        0.6303653208712957,
+        0.669893027612103
+      ],
+      "free_delivery_ci95": [
+        0.7246494332321283,
+        0.7687622645591317
+      ],
+      "standard_error": 0.01511037753112376,
+      "welch_degrees_of_freedom": 41543.08308187059,
+      "test_statistic": 6.391413745619907,
+      "p_value_two_sided": 1.643589865088116e-10,
+      "relative_lift_percent": 14.854997818945147,
+      "relative_lift_ci95_user_bootstrap_percent": [
+        10.13004826883307,
+        19.830050294856804
+      ],
+      "test": {
+        "method": "Welch two-sample test on one order count per assigned user; two-sided large-sample normal tail",
+        "p_value": 1.643589865088116e-10
+      }
+    },
+    "night_orders_per_night_converting_user": {
+      "control_mean": 3.070266606416629,
+      "free_delivery_mean": 3.468516072214883,
+      "difference": 0.39824946579825404,
+      "relative_lift_percent": 12.971168854390115,
+      "conditional_user_level_test_p_value": 1.3741020253757862e-29,
+      "interpretation": "Conditional on post-assignment conversion; descriptive, not an ITT causal effect."
+    },
+    "night_aov": {
+      "control_mean_inr": 474.54272205460296,
+      "control_ci95_user_bootstrap": [
+        470.80570867763544,
+        478.3077692444064
+      ],
+      "free_delivery_mean_inr": 475.53594071346964,
+      "free_delivery_ci95_user_bootstrap": [
+        472.0045771979451,
+        479.04093314059634
+      ],
+      "difference_free_minus_control_inr": 0.9932186588666809,
+      "difference_ci95_user_bootstrap": [
+        -4.365771333164444,
+        6.121061475337869
+      ],
+      "bootstrap_replicates": 2000
+    },
+    "contribution_margin_per_assigned_user": {
+      "control_mean": -5.405719548368578,
+      "free_delivery_mean": -24.57688643473315,
+      "difference_free_minus_control": -19.171166886364574,
+      "difference_ci95": [
+        -20.500042877904225,
+        -17.842290894824924
+      ],
+      "control_ci95": [
+        -6.152975990285813,
+        -4.658463106451342
+      ],
+      "free_delivery_ci95": [
+        -25.675758224754027,
+        -23.478014644712275
+      ],
+      "standard_error": 0.6780104081195625,
+      "welch_degrees_of_freedom": 37110.07389570991,
+      "test_statistic": -28.275623289523118,
+      "p_value_two_sided": 6.892968717415851e-176,
+      "currency": "INR",
+      "includes_unallocated_zero_order_overhead": false,
+      "test": {
+        "method": "Welch two-sample test on one CM total per assigned user; two-sided large-sample normal tail",
+        "p_value": 6.892968717415851e-176
+      }
+    },
+    "contribution_margin_per_night_order": {
+      "control_mean_inr": -8.31483920818309,
+      "control_ci95_user_bootstrap": [
+        -9.48580624590102,
+        -7.155937018647563
+      ],
+      "free_delivery_mean_inr": -32.91374571537388,
+      "free_delivery_ci95_user_bootstrap": [
+        -34.04251420007645,
+        -31.80193864179522
+      ],
+      "difference_free_minus_control_inr": -24.59890650719079,
+      "difference_ci95_user_bootstrap": [
+        -26.204361936705588,
+        -23.021178754759333
+      ],
+      "bootstrap_replicates": 2000,
+      "resampling_unit": "Assigned user; each user's outcomes are resampled together."
+    }
+  },
+  "contribution_margin_method": {
+    "formula": "round(0.22*(GMV-discount)+delivery_fee,2) - rider_cost - packaging_cost - allocated_night_store_cost",
+    "fee_and_discount_treatment": "Actual delivery_fee and discount values in unit_economics_orders.csv are retained. Control averages INR 25 delivery fee/night order; free_delivery averages INR 0.",
+    "shared_zero_order_store_overhead_inr": 36800.0,
+    "shared_overhead_handling": "Not assigned to either arm because zero-order store-nights have no order to attribute. Reported separately and included in total system Night CM; arm contrast is based on order-attributed CM.",
+    "system_night_contribution_margin_inr": -668313.5
+  },
+  "weekly_novelty": {
+    "weekly_results_file": "experiment_weekly_results.csv",
+    "trend_test": {
+      "model": "OLS identity-link model of user-week night order counts, treatment x centered week interaction, customer-clustered sandwich SE",
+      "complete_weeks_included": 8,
+      "assigned_users": 42000,
+      "interaction_slope_orders_per_assigned_user_per_week": -0.003374659660389288,
+      "standard_error": 0.0004485998171463614,
+      "ci95": [
+        -0.004253899152402739,
+        -0.0024954201683758366
+      ],
+      "z_statistic": -7.522650548224058,
+      "p_value_two_sided_normal_approx": 5.367675313690103e-14
+    },
+    "interpretation": "The treatment-control gap in night orders per assigned user decreases across the eight complete weeks and is approximately zero by week 8. Week 9 is a one-day partial period with no night orders in either arm; it is excluded from trend inference."
+  },
+  "business_recommendation": {
+    "recommendation": "Do not continue blanket free delivery under the observed economics. Consider a targeted follow-up only with margin guardrails and longer-term retention outcomes.",
+    "demand": "Night orders per assigned user are higher in free_delivery by 14.85% and the user-level difference is statistically significant. Conversion is only 0.35 percentage points higher and is not significant.",
+    "economics": "Order-attributed contribution margin is INR 19.17 lower per assigned user and INR 24.60 lower per night order in free_delivery. AOV shows no clear change; waived delivery revenue and additional order costs outweigh the observed demand increase.",
+    "limitations": "Long-term retention, customer lifetime value and behavior after the observed period are not measured."
+  },
+  "statistical_methods_and_limitations": [
+    "Conversion uses a two-sided two-proportion z test on user-level binary outcomes; per-arm intervals are Wilson, difference interval is Newcombe, and relative lift uses a log risk-ratio interval.",
+    "Night orders per assigned user and CM per assigned user use Welch two-sample tests on one aggregated observation per user; p-values use a large-sample normal-tail approximation.",
+    "AOV and CM per order use a 2,000-replicate percentile bootstrap resampling assigned users within arm, keeping each user's order outcomes together.",
+    "The weekly trend is an identity-link OLS treatment-by-week interaction on user-week counts with customer-clustered sandwich errors. It tests a linear trend over complete weeks, not arbitrary nonlinear patterns.",
+    "Orders per night-converting user conditions on a post-assignment outcome and is descriptive, not an ITT causal effect.",
+    "Only city and signup date are supplied customer characteristics; other characteristics were not invented or imputed.",
+    "City balance uses the supplied customer snapshot; the inputs do not establish whether city was unchanged at assignment time.",
+    "No arbitrary treatment-arm allocation was made for zero-order store-night overhead."
+  ],
+  "validation": [
+    {
+      "check_name": "Input schemas",
+      "expected_result": "All fields required for randomization, customer characteristics and outcomes are present",
+      "actual_result": "Required columns present in all four inputs",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Assignment integrity",
+      "expected_result": "One non-missing assignment per assigned user",
+      "actual_result": "42000 rows; 42000 distinct users; no duplicate IDs or missing assignment fields",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Customer characteristics",
+      "expected_result": "Every assigned user has city and signup date",
+      "actual_result": "All assigned users matched; no missing city or signup date",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Order and cohort integrity",
+      "expected_result": "Unique order IDs and identical delivered since-launch order IDs across feature and unit-economics files",
+      "actual_result": "29343 delivered night orders; unique IDs; feature and unit source IDs reconcile",
+      "status": "PASS"
+    },
+    {
+      "check_name": "All-assigned-user denominator",
+      "expected_result": "Every assigned user retained, including zero-night-order users",
+      "actual_result": "42000 user rows for 42000 assigned users; 33032 have zero night orders",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Undefined user AOV",
+      "expected_result": "Per-user AOV is blank only when the user has zero night orders",
+      "actual_result": "33032 structurally undefined AOV values for zero-order users; no missing values in other user-level metrics",
+      "status": "PASS"
+    },
+    {
+      "check_name": "IST and night window",
+      "expected_result": "Since launch from 2026-09-28 00:00 IST; night is [00:00,04:00) IST",
+      "actual_result": "Timezone-aware timestamps converted to Asia/Kolkata; exactly 04:00 belongs to Day",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Net revenue formula",
+      "expected_result": "round(0.22*(GMV-discount)+delivery_fee,2)",
+      "actual_result": "0 mismatches across 29343 night orders",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Order CM formula",
+      "expected_result": "Net revenue less rider, packaging and allocated night-store cost",
+      "actual_result": "0 mismatches; zero-order overhead held separately at INR 36,800.00",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Weekly reconciliation",
+      "expected_result": "Weekly order totals reconcile to the full since-launch night cohort",
+      "actual_result": "29343 weekly rows sum to 29343 orders",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Contribution-margin reconciliation",
+      "expected_result": "Arm order-attributed CM minus shared zero-order overhead equals validated total Night CM",
+      "actual_result": "INR -631,513.50 - INR 36,800.00 = INR -668,313.50",
+      "status": "PASS"
+    },
+    {
+      "check_name": "Source preservation",
+      "expected_result": "All four input files unchanged",
+      "actual_result": "SHA-256 matches existing cleaning/unit-economics manifests for all four inputs",
+      "status": "PASS"
+    }
+  ],
+  "overall_validation": "PASS",
+  "output_files": [
+    "experiment_analysis_report.json",
+    "experiment_analysis_report.md",
+    "experiment_weekly_results.csv",
+    "experiment_user_level_metrics.csv"
+  ]
+}

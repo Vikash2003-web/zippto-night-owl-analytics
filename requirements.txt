@@ -1,0 +1,3 @@
+# The read-only validation and business-question reproduction scripts execute
+# DuckDB SQL and were validated with this package version.
+duckdb==2.0.1

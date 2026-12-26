@@ -1,0 +1,203 @@
+{
+  "audit_version": "1.0",
+  "created_at": "2026-12-23T20:34:14+05:30",
+  "scope": "Independent read-only audit of feature_engineered_orders.csv, feature_engineering_report.json, and canonical_orders.csv.",
+  "files": {
+    "features": {
+      "path": "data\\processed\\feature_engineered_orders.csv",
+      "sha256": "16e49fabdad25c7e820a2eeff6918fe56474b6111ef06baf320eb7f1fcfb48fd"
+    },
+    "feature_report": {
+      "path": "data\\processed\\feature_engineering_report.json",
+      "sha256": "7544b92801465ed485e755abea07f29ade6093219acc291c9ecfdf8c230f5aa6"
+    },
+    "canonical": {
+      "path": "data\\processed\\canonical_orders.csv",
+      "sha256": "4cc9a1e5b848453721fd25c3d4fa96f98909a21ad88b0a3a5cac8d0f35d2e253"
+    }
+  },
+  "checks": [
+    {
+      "check_name": "Total rows",
+      "expected_result": "335647 rows",
+      "actual_result": {
+        "actual_rows": 335647,
+        "canonical_rows": 335647
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Unique order IDs",
+      "expected_result": "All feature rows have unique order_id",
+      "actual_result": {
+        "unique_ids": 335647,
+        "duplicate_rows": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "created_at IST offset",
+      "expected_result": "All timestamps parse as ISO-8601 +05:30",
+      "actual_result": {
+        "rows": 335647,
+        "IST_suffix_rows": 335647,
+        "parse_failures": 0,
+        "format_regex_pass": true
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "order_date matches IST date",
+      "expected_result": "Every order_date equals created_at date in Asia/Kolkata",
+      "actual_result": {
+        "mismatches": 0,
+        "range": [
+          "2026-08-03",
+          "2026-11-23"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "order_hour matches IST hour",
+      "expected_result": "Integer hour equals created_at hour in Asia/Kolkata",
+      "actual_result": {
+        "mismatches": 0,
+        "min": 0,
+        "max": 23
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Night interval / hour_band",
+      "expected_result": "Night iff 0 <= order_hour < 4; otherwise Day",
+      "actual_result": {
+        "night_rows": 33542,
+        "day_rows": 302105,
+        "unexpected_band_values": [],
+        "band_mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "is_night matches hour_band",
+      "expected_result": "is_night is Boolean and equals (hour_band == Night)",
+      "actual_result": {
+        "invalid_boolean_values": 0,
+        "hour_condition_mismatches": 0,
+        "hour_band_mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "is_on_time for DELIVERED",
+      "expected_result": "For delivered rows, is_on_time equals delivered_minutes <= promised_minutes",
+      "actual_result": {
+        "delivered_rows": 316981,
+        "missing_delivered_minutes": 0,
+        "mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "is_on_time null for CANCELLED/REFUNDED",
+      "expected_result": "All non-delivered statuses have blank is_on_time",
+      "actual_result": {
+        "cancelled_and_refunded_rows": 18666,
+        "non_null_is_on_time_on_those_rows": 0,
+        "blank_is_on_time_total": 18666
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "net_revenue formula",
+      "expected_result": "round(0.22 * (GMV - discount) + delivery_fee, 2) rowwise",
+      "actual_result": {
+        "mismatches": 0,
+        "rows_with_unparseable_values": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "net_gmv and refund double-counting",
+      "expected_result": "net_gmv equals GMV rowwise; negative refund rows remain negative and are not subtracted again",
+      "actual_result": {
+        "net_gmv_mismatches_vs_gmv": 0,
+        "refund_rows": 10005,
+        "negative_gmv_refund_rows": 10005,
+        "negative_gmv_non_refund_rows": 0,
+        "sum_gmv": 181101264.32,
+        "sum_net_gmv": 181101264.32
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Original canonical columns unchanged",
+      "expected_result": "Every original column retains identical value and row order",
+      "actual_result": {
+        "canonical_column_count": 16,
+        "missing_columns": [],
+        "mismatch_rows_by_column": {
+          "order_id": 0,
+          "customer_id": 0,
+          "store_id": 0,
+          "rider_id": 0,
+          "city": 0,
+          "created_at": 0,
+          "source_system": 0,
+          "status": 0,
+          "gmv": 0,
+          "discount": 0,
+          "delivery_fee": 0,
+          "promo_code": 0,
+          "promised_minutes": 0,
+          "delivered_minutes": 0,
+          "is_test": 0,
+          "source_systems": 0
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Missing and invalid values in new columns",
+      "expected_result": "No invalid values; only is_on_time may be blank, and only for non-delivered statuses",
+      "actual_result": {
+        "missing_counts": {
+          "order_date": 0,
+          "order_hour": 0,
+          "order_week": 0,
+          "hour_band": 0,
+          "is_night": 0,
+          "is_on_time": 18666,
+          "net_gmv": 0,
+          "net_revenue": 0
+        },
+        "allowed_is_on_time_nulls": 18666,
+        "invalid_counts": {
+          "order_date": 0,
+          "order_hour": 0,
+          "order_week": 0,
+          "hour_band": 0,
+          "is_night": 0,
+          "is_on_time": 0,
+          "net_gmv": 0,
+          "net_revenue": 0
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "feature_engineering_report integrity",
+      "expected_result": "Report hashes match audited files and its recorded feature checks pass",
+      "actual_result": {
+        "report_input_hash_matches_canonical": true,
+        "report_output_hash_matches_features": true,
+        "report_output_rows": 335647,
+        "recorded_checks_failed": []
+      },
+      "status": "PASS"
+    }
+  ],
+  "overall_status": "PASS",
+  "modified_existing_files": false
+}

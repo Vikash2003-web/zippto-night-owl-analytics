@@ -1,0 +1,194 @@
+{
+  "report_version": "1.0",
+  "created_at": "2026-12-23T20:30:46+05:30",
+  "input_file": "canonical_orders.csv",
+  "output_file": "feature_engineered_orders.csv",
+  "input_rows": 335647,
+  "output_rows": 335647,
+  "rows_deleted": 0,
+  "input_sha256": "4cc9a1e5b848453721fd25c3d4fa96f98909a21ad88b0a3a5cac8d0f35d2e253",
+  "output_sha256": "16e49fabdad25c7e820a2eeff6918fe56474b6111ef06baf320eb7f1fcfb48fd",
+  "canonical_input_unchanged": true,
+  "definitions": {
+    "created_at": "Parsed as offset-aware datetime and serialized as ISO-8601 with +05:30 (Asia/Kolkata).",
+    "order_date": "Local IST calendar date in YYYY-MM-DD format.",
+    "order_hour": "Local IST hour, integer 0 through 23.",
+    "order_week": "ISO-8601 week-of-year number derived from the IST timestamp.",
+    "hour_band": "Night for the half-open interval [00:00, 04:00) IST; Day otherwise. Exactly 04:00 is Day.",
+    "is_night": "Boolean; true for order_hour 0, 1, 2, or 3.",
+    "is_on_time": "Nullable Boolean. For DELIVERED rows, delivered_minutes <= promised_minutes; blank for CANCELLED and REFUNDED.",
+    "net_gmv": "Rowwise copy of gmv. Refunds are separate negative-GMV rows and remain negative; no grouping or netting across IDs is performed.",
+    "net_revenue": "Rowwise round(0.22 * (gmv - discount) + delivery_fee, 2), applied to all statuses. Status remains available for downstream filtering.",
+    "status": "Original status retained so cancelled and refunded records remain identifiable."
+  },
+  "feature_validation": [
+    {
+      "check_name": "Row preservation",
+      "expected_result": "All canonical rows retained",
+      "actual_result": {
+        "input_rows": 335647,
+        "output_rows": 335647,
+        "rows_removed": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "created_at IST conversion",
+      "expected_result": "All timestamps parse and carry +05:30",
+      "actual_result": {
+        "rows": 335647,
+        "IST_offset_rows": 335647,
+        "parse_failures": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "order_date",
+      "expected_result": "Matches local IST date for every row",
+      "actual_result": {
+        "rows": 335647,
+        "mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "order_hour",
+      "expected_result": "Matches local IST hour 0-23",
+      "actual_result": {
+        "min": 0,
+        "max": 23,
+        "mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "order_week",
+      "expected_result": "ISO-8601 week number matches IST timestamp",
+      "actual_result": {
+        "min": 32,
+        "max": 48,
+        "mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "hour_band and is_night",
+      "expected_result": "Night for 00:00-03:59:59 IST; Day from 04:00 IST onward",
+      "actual_result": {
+        "night_rows": 33542,
+        "day_rows": 302105,
+        "hour_band_values": [
+          "Day",
+          "Night"
+        ],
+        "mismatched_rows": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "is_on_time",
+      "expected_result": "Boolean comparison only for DELIVERED; blank for other statuses",
+      "actual_result": {
+        "delivered_rows": 316981,
+        "applicable_rows": 316981,
+        "non_delivered_nonblank": 0,
+        "delivered_mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "net_gmv refund treatment",
+      "expected_result": "net_gmv equals source GMV rowwise; negative refund rows remain negative",
+      "actual_result": {
+        "mismatches": 0,
+        "negative_gmv_rows": 10005,
+        "negative_gmv_refund_rows": 10005,
+        "negative_gmv_non_refund_rows": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "net_revenue",
+      "expected_result": "round(0.22 * (gmv - discount) + delivery_fee, 2), applied rowwise to all statuses",
+      "actual_result": {
+        "mismatches": 0,
+        "formula": "round(0.22 * (gmv - discount) + delivery_fee, 2)"
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Status preservation",
+      "expected_result": "Cancelled and refunded status values remain identifiable and row counts unchanged",
+      "actual_result": {
+        "input": {
+          "DELIVERED": 316981,
+          "REFUNDED": 10005,
+          "CANCELLED": 8661
+        },
+        "output": {
+          "DELIVERED": 316981,
+          "REFUNDED": 10005,
+          "CANCELLED": 8661
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Contribution margin exclusion",
+      "expected_result": "No contribution_margin feature is present",
+      "actual_result": {
+        "present": false
+      },
+      "status": "PASS"
+    }
+  ],
+  "column_types_and_missing": {
+    "created_at": "ISO-8601 string with explicit IST offset in CSV; parses to timezone-aware datetime.",
+    "order_date": "string date",
+    "order_hour": "integer",
+    "order_week": "integer",
+    "hour_band": "string",
+    "is_night": "Boolean",
+    "is_on_time": "nullable Boolean",
+    "net_gmv": "numeric",
+    "net_revenue": "numeric",
+    "missing_counts": {
+      "order_id": 0,
+      "customer_id": 0,
+      "store_id": 0,
+      "rider_id": 0,
+      "city": 0,
+      "created_at": 0,
+      "source_system": 0,
+      "status": 0,
+      "gmv": 0,
+      "discount": 0,
+      "delivery_fee": 0,
+      "promo_code": 277075,
+      "promised_minutes": 0,
+      "delivered_minutes": 18666,
+      "is_test": 0,
+      "source_systems": 0,
+      "order_date": 0,
+      "order_hour": 0,
+      "order_week": 0,
+      "is_night": 0,
+      "hour_band": 0,
+      "is_on_time": 18666,
+      "net_gmv": 0,
+      "net_revenue": 0
+    }
+  },
+  "status_counts": {
+    "DELIVERED": 316981,
+    "REFUNDED": 10005,
+    "CANCELLED": 8661
+  },
+  "serialized_output_validation": {
+    "row_count_matches": true,
+    "created_at_parse_failures": 0,
+    "IST_offset_rows": 335647,
+    "status": "PASS"
+  },
+  "contribution_margin_calculated": false
+}

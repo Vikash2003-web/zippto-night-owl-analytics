@@ -1,0 +1,13 @@
+check_name,actual_result,status
+dashboard_folder_created,One dashboard_data folder exists,PASS
+source_preservation,Four primary source datasets unchanged,PASS
+executive_kpis,15 existing-report KPI rows,PASS
+executive_city_reconciliation,4 cities reconcile net GMV and unit economics,PASS
+night_summary_reconciliation,2 Night/Day rows match unit-economics report,PASS
+hour_rows,25 hour rows including overhead,PASS
+store_night_rows,912 store-night allocation rows,PASS
+zero_order_overhead,16 zero-order store-nights; INR 36800.00,PASS
+experiment_users,42000 user rows retained,PASS
+experiment_denominators,control=20902; free_delivery=21098,PASS
+delivery_rows,64 city/week/hour-band rows,PASS
+unique_order_ids,173726 unique IDs; 0 duplicates,PASS

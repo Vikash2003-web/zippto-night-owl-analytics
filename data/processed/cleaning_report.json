@@ -1,0 +1,462 @@
+{
+  "report_version": "1.1",
+  "created_at": "2026-12-23T20:04:36+05:30",
+  "source": {
+    "archive": "1797833337810-zippto_night_owl_v1.1.zip",
+    "raw_directory": "data/raw/",
+    "source_timezone_evidence": "README states timestamps mix UTC and IST by source_system; raw data verifies app=all naive and legacy_pos=all Z-stamped.",
+    "raw_files_match_archive": {
+      "orders.csv": true,
+      "customers.csv": true,
+      "riders.csv": true,
+      "stores.csv": true,
+      "experiment_assignment.csv": true,
+      "cost_rider_by_hour.csv": true,
+      "cost_sheet.json": true,
+      "README.md": true,
+      "questions.md": true
+    },
+    "raw_input_sha256": {
+      "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+      "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+      "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+      "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc",
+      "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+      "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+      "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+      "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107",
+      "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916"
+    }
+  },
+  "scope": {
+    "cleaning_and_quality_audit_only": true,
+    "eda_or_business_analysis_performed": false,
+    "existing_workspace_files_overwritten": false,
+    "output_directory": "data/processed/",
+    "note": "Only the newly generated data/processed/orders.csv and cleaning_report.json were refined; original workspace files and data/raw inputs were not modified."
+  },
+  "timestamps": {
+    "raw": {
+      "order_rows": 340249,
+      "UTC_stamped": 102224,
+      "timezone_naive": 238025,
+      "invalid_mixed_parse": 0,
+      "counts_by_source_system": {
+        "app": {
+          "rows": 238025,
+          "utc_stamped": 0,
+          "timezone_naive": 238025
+        },
+        "legacy_pos": {
+          "rows": 102224,
+          "utc_stamped": 102224,
+          "timezone_naive": 0
+        }
+      }
+    },
+    "interpretation": {
+      "app": "Treat unzoned timestamps as Asia/Kolkata; source-system split and README support this.",
+      "legacy_pos": "Treat Z timestamps as UTC, then convert to Asia/Kolkata."
+    },
+    "processed": {
+      "rows": 337190,
+      "IST_plus_05_30": 337190,
+      "parse_failures": 0,
+      "app_naive_rows_localized_as_IST": 235529,
+      "legacy_pos_UTC_rows_converted_to_IST": 101661,
+      "instant_preservation_verified": true
+    }
+  },
+  "duplicate_audit": {
+    "raw_exact_duplicate_rows": 1133,
+    "exact_duplicate_statuses_removed": {
+      "DELIVERED": 1053,
+      "REFUNDED": 42,
+      "CANCELLED": 38
+    },
+    "raw_repeated_order_id_analysis": {
+      "distinct_repeated_order_ids": 3702,
+      "rows_in_duplicate_id_groups": 7404,
+      "extra_id_occurrences": 3702,
+      "group_size_distribution": {
+        "2": 3702
+      },
+      "groups_with_status_variation": 0,
+      "groups_with_gmv_variation": 0,
+      "groups_with_other_field_variation": {
+        "customer_id": 0,
+        "store_id": 0,
+        "rider_id": 0,
+        "city": 1794,
+        "created_at": 1547,
+        "source_system": 1547,
+        "status": 0,
+        "gmv": 0,
+        "discount": 0,
+        "delivery_fee": 0,
+        "promo_code": 0,
+        "promised_minutes": 0,
+        "delivered_minutes": 0,
+        "is_test": 0
+      },
+      "group_status_patterns": {
+        "DELIVERED": 3477,
+        "REFUNDED": 123,
+        "CANCELLED": 102
+      }
+    },
+    "after_exact_dedup_before_test_filter": {
+      "order_rows": 339116,
+      "repeated_order_ids": 2569,
+      "extra_id_occurrences": 2569
+    },
+    "processed_repeated_order_id_analysis": {
+      "distinct_repeated_order_ids": 1543,
+      "rows_in_repeated_id_groups": 3086,
+      "extra_id_occurrences": 1543,
+      "groups_with_status_variation": 0,
+      "groups_with_gmv_variation": 0,
+      "rows_removed_by_order_id": 0
+    },
+    "policy": "Removed raw whole-row duplicates and rows that became fully identical after documented city/time normalization. No row was removed solely because order_id repeated.",
+    "canonicalized_exact_duplicate_rows_removed": 1015,
+    "canonicalized_exact_duplicate_statuses_removed": {
+      "DELIVERED": 958,
+      "REFUNDED": 31,
+      "CANCELLED": 26
+    },
+    "canonicalized_exact_duplicate_source_systems_removed": {
+      "app": 886,
+      "legacy_pos": 129
+    }
+  },
+  "order_status": {
+    "raw_status_counts": {
+      "DELIVERED": 321328,
+      "REFUNDED": 10128,
+      "CANCELLED": 8793
+    },
+    "raw_test_orders": 917,
+    "raw_test_status_counts": {
+      "DELIVERED": 886,
+      "CANCELLED": 31
+    },
+    "raw_cancelled_orders": 8793,
+    "raw_refunded_orders": 10128,
+    "raw_negative_gmv_rows": 10128,
+    "raw_negative_gmv_status": {
+      "REFUNDED": 10128
+    },
+    "test_rows_removed_after_exact_dedup": 911,
+    "test_rows_already_removed_as_exact_duplicates": 6,
+    "processed_status_counts": {
+      "DELIVERED": 318436,
+      "REFUNDED": 10055,
+      "CANCELLED": 8699
+    },
+    "processed_test_orders": 0,
+    "processed_cancelled_retained": 8699,
+    "processed_refunds_retained": 10055,
+    "processed_negative_gmv_rows": 10055,
+    "processed_negative_gmv_status": {
+      "REFUNDED": 10055
+    }
+  },
+  "city_standardization": {
+    "raw_order_city_counts": {
+      "Bengaluru": 80300,
+      "Mumbai": 72839,
+      "Gurugram": 42640,
+      "Hyderabad": 42111,
+      "Bombay": 15687,
+      "mumbai": 15577,
+      "bengaluru ": 11624,
+      "Bangalore": 11578,
+      "BLR": 11501,
+      "Gurgaon": 9228,
+      "gurugram": 9088,
+      "hyderabad ": 9041,
+      "Hyd": 9035
+    },
+    "processed_order_city_counts": {
+      "Bengaluru": 113958,
+      "Mumbai": 103165,
+      "Gurugram": 60389,
+      "Hyderabad": 59678
+    },
+    "standard_city_names": [
+      "Bengaluru",
+      "Mumbai",
+      "Gurugram",
+      "Hyderabad"
+    ],
+    "unknown_names_remaining": [],
+    "reference_city_values": {
+      "customers": [
+        "Bengaluru",
+        "Gurugram",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "riders": [
+        "Bengaluru",
+        "Gurugram",
+        "Hyderabad",
+        "Mumbai"
+      ],
+      "stores": [
+        "Bengaluru",
+        "Gurugram",
+        "Hyderabad",
+        "Mumbai"
+      ]
+    }
+  },
+  "row_counts_by_operation": [
+    {
+      "file": "orders.csv",
+      "operation": "Remove exact duplicate source rows across all columns",
+      "before": 340249,
+      "removed": 1133,
+      "after": 339116,
+      "details": {
+        "removed_by_status": {
+          "DELIVERED": 1053,
+          "REFUNDED": 42,
+          "CANCELLED": 38
+        },
+        "overlapping_test_rows": 6
+      }
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Exclude rows flagged is_test=true after exact deduplication",
+      "before": 339116,
+      "removed": 911,
+      "after": 338205,
+      "details": {
+        "raw_test_rows": 917,
+        "removed_by_status": {
+          "DELIVERED": 881,
+          "CANCELLED": 30
+        }
+      }
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Standardize city names and text fields",
+      "before": 338205,
+      "removed": 0,
+      "after": 338205
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Convert app-naive IST and legacy_pos UTC timestamps to Asia/Kolkata",
+      "before": 338205,
+      "removed": 0,
+      "after": 338205,
+      "details": {
+        "app_rows": 236415,
+        "legacy_pos_utc_rows": 101790,
+        "parse_errors": 0
+      }
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Remove rows identical across every canonicalized output field",
+      "before": 338205,
+      "removed": 1015,
+      "after": 337190,
+      "details": {
+        "status_counts": {
+          "DELIVERED": 958,
+          "REFUNDED": 31,
+          "CANCELLED": 26
+        },
+        "source_system_counts": {
+          "app": 886,
+          "legacy_pos": 129
+        },
+        "criteria": "Full-row equality after city/time normalization; not based on order_id alone."
+      }
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Parse numeric columns and validate required fields",
+      "before": 337190,
+      "removed": 0,
+      "after": 337190,
+      "details": {
+        "raw_invalid_numeric_by_field": {
+          "gmv": 0,
+          "discount": 0,
+          "delivery_fee": 0,
+          "promised_minutes": 0,
+          "delivered_minutes": 18921
+        },
+        "processed_invalid_numeric_by_field": {
+          "gmv": 0,
+          "discount": 0,
+          "delivery_fee": 0,
+          "promised_minutes": 0,
+          "delivered_minutes": 18811
+        }
+      }
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Validate customer/store/rider references",
+      "before": 337190,
+      "removed": 0,
+      "after": 337190,
+      "details": {
+        "raw_invalid_refs": {
+          "customer": 917,
+          "store": 0,
+          "rider": 0
+        },
+        "processed_invalid_refs": {
+          "customer": 0,
+          "store": 0,
+          "rider": 0
+        }
+      }
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Count cancelled and refunded status rows; retain both",
+      "before": 337190,
+      "removed": 0,
+      "after": 337190,
+      "details": {
+        "cancelled_retained": 8725,
+        "refunded_retained": 10086
+      }
+    },
+    {
+      "file": "customers.csv",
+      "operation": "Trim text, standardize city/date, remove exact duplicates",
+      "before": 42000,
+      "removed": 0,
+      "after": 42000
+    },
+    {
+      "file": "riders.csv",
+      "operation": "Trim text, standardize city, remove exact duplicates",
+      "before": 240,
+      "removed": 0,
+      "after": 240
+    },
+    {
+      "file": "stores.csv",
+      "operation": "Trim text, standardize city/boolean, remove exact duplicates",
+      "before": 28,
+      "removed": 0,
+      "after": 28
+    },
+    {
+      "file": "experiment_assignment.csv",
+      "operation": "Trim text, standardize date, remove exact duplicates",
+      "before": 42000,
+      "removed": 0,
+      "after": 42000
+    },
+    {
+      "file": "cost_rider_by_hour.csv",
+      "operation": "Copy reference cost table unchanged",
+      "before": 24,
+      "removed": 0,
+      "after": 24
+    },
+    {
+      "file": "cost_sheet.json",
+      "operation": "Copy reference configuration unchanged",
+      "before": null,
+      "removed": 0,
+      "after": null
+    }
+  ],
+  "reference_integrity": {
+    "raw_invalid_order_refs": {
+      "customer": 917,
+      "store": 0,
+      "rider": 0
+    },
+    "processed_invalid_order_refs": {
+      "customer": 0,
+      "store": 0,
+      "rider": 0
+    },
+    "raw_invalid_customer_rows_all_test": true
+  },
+  "missing_values": {
+    "raw_orders": {
+      "order_id": 0,
+      "customer_id": 0,
+      "store_id": 0,
+      "rider_id": 0,
+      "city": 0,
+      "created_at": 0,
+      "source_system": 0,
+      "status": 0,
+      "gmv": 0,
+      "discount": 0,
+      "delivery_fee": 0,
+      "promo_code": 280899,
+      "promised_minutes": 0,
+      "delivered_minutes": 18921,
+      "is_test": 0
+    },
+    "processed_orders": {
+      "order_id": 0,
+      "customer_id": 0,
+      "store_id": 0,
+      "rider_id": 0,
+      "city": 0,
+      "created_at": 0,
+      "source_system": 0,
+      "status": 0,
+      "gmv": 0,
+      "discount": 0,
+      "delivery_fee": 0,
+      "promo_code": 278360,
+      "promised_minutes": 0,
+      "delivered_minutes": 18754,
+      "is_test": 0
+    },
+    "missing_delivered_minutes_retained_by_status": {
+      "REFUNDED": 10055,
+      "CANCELLED": 8699
+    },
+    "blank_promo_code_retained_as_blank": true
+  },
+  "outputs": {
+    "row_counts": {
+      "orders.csv": 337190,
+      "customers.csv": 42000,
+      "riders.csv": 240,
+      "stores.csv": 28,
+      "experiment_assignment.csv": 42000,
+      "cost_rider_by_hour.csv": 24
+    },
+    "sha256": {
+      "orders.csv": "f4d4157808f11d5ec51c03e70adfe1e26b68edcb782fc4918fff41836f230e1a",
+      "customers.csv": "0a23b77c754c860b84f6fd2f014997a4b002f4bd6d4f5e0891eed5abdd3d4cbc",
+      "riders.csv": "f39258b74d944ef73488a0fcc7e3db6e8c4220e733e6bd9ab6a5bbcacacce0ac",
+      "stores.csv": "9e2f65c9d8296de077b7f224201336e7ad3235731acf2949f119fd780ba83eb2",
+      "experiment_assignment.csv": "72cbae046ed0fb93437b8e310a28ac46a9b657123373cac92fcd49a7deaa0089",
+      "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+      "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7"
+    },
+    "files": [
+      "orders.csv",
+      "customers.csv",
+      "riders.csv",
+      "stores.csv",
+      "experiment_assignment.csv",
+      "cost_rider_by_hour.csv",
+      "cost_sheet.json",
+      "cleaning_report.json"
+    ]
+  }
+}

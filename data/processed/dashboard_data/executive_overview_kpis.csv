@@ -1,0 +1,16 @@
+kpi_name,kpi_value,unit,scope,source_report
+Delivered orders (all 16 weeks),316981.0,orders,All weeks,cleaned delivered status
+Delivered orders since launch,173726.0,orders,Since 2026-09-28 00:00 IST,unit economics report
+Night order share,16.8903906151,percent,Since launch,12 business questions
+Net GMV,95121024.41,INR,Since launch,12 business questions
+Night AOV,475.0759724636,INR per delivered night order,Since launch,12 business questions
+Day AOV,575.3007707279,INR per delivered day order,Since launch,12 business questions
+Night on-time percentage,80.3121698531,percent,Since launch,12 business questions
+Day on-time percentage,66.5840161238,percent,Since launch,12 business questions
+Night contribution margin per order,-22.78,INR per delivered night order,Since launch,12 business questions/unit economics
+Day contribution margin per order,97.17,INR per delivered day order,Since launch,12 business questions/unit economics
+Total contribution margin,13362000.23,INR,Since launch,unit economics report
+Zero-order store-night overhead,36800.0,INR,Since launch,unit economics report
+Night repeat rate,85.7158786798,percent,Since launch,12 business questions
+Experiment conversion lift,1.6675307369645065,percent,Since launch,M4 experiment report
+Experiment night orders per assigned user lift,14.854997818945147,percent,Since launch,M4 experiment report

@@ -1,0 +1,19 @@
+{
+  "customer_rows_removed_duplicates": 0,
+  "rider_rows_removed_duplicates": 0,
+  "store_rows_removed_duplicates": 0,
+  "experiment_rows_removed_duplicates": 0,
+  "orders_exact_duplicate_rows_removed": 2148,
+  "test_rows_removed": 911,
+  "invalid_customer_rows_removed": 0,
+  "invalid_store_rows_removed": 0,
+  "invalid_rider_rows_removed": 0,
+  "invalid_numeric_rows_removed": 0,
+  "cleaned_row_counts": {
+    "customers": 42000,
+    "riders": 240,
+    "stores": 28,
+    "experiment_assignment": 42000,
+    "orders": 337190
+  }
+}

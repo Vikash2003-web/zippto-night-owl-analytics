@@ -1,0 +1,305 @@
+{
+  "audit_metadata": {
+    "created_at": "2026-12-23T19:51:59+05:30",
+    "scope": "Read-only audit of current cleaned datasets and the prior cleaning process",
+    "audit_changed_dataset_files": false,
+    "report_file_created": "data_quality_audit.json",
+    "limitations": [
+      "The prior cleaning process overwrote its input CSVs. No pristine source copies or pre-cleaning hashes are present, so raw-format counts rely on captured pre-cleaning profiling output and cannot be re-counted from an original snapshot.",
+      "A timestamp without a timezone marker cannot be proven to be IST from its text alone. The raw app timestamps are treated as likely IST based on the captured examples and source-system pattern."
+    ]
+  },
+  "timestamps": {
+    "raw_order_rows_before_cleaning": 340249,
+    "raw_counts": {
+      "explicit_utc_z_timestamps": 102224,
+      "timezone_naive_timestamps": 238025,
+      "timezone_naive_timestamps_likely_ist_app_source": 238025,
+      "invalid_timestamps_in_mixed_format_parse": 0
+    },
+    "raw_count_basis": "Historical profiling captured 340249 orders, app=238025, legacy_pos=102224, and 238025 failures under a non-mixed parser; examples showed app timestamps without a timezone marker and legacy_pos timestamps ending in Z. The naive-as-IST interpretation remains an inference.",
+    "current_cleaned_orders": {
+      "rows": 337190,
+      "parse_failures": 0,
+      "timestamps_with_utc_z_suffix": 337190,
+      "timestamps_with_ist_offset": 0,
+      "timestamps_without_timezone_marker": 0,
+      "source_system_rows": {
+        "app": 235529,
+        "legacy_pos": 101661
+      },
+      "retained_legacy_pos_utc_rows_expected_to_convert_to_ist": 101661,
+      "retained_app_rows_likely_originally_ist_but_labeled_utc": 235529
+    },
+    "conversion_verification": {
+      "cleaner_behavior": "It parsed with utc=True and formatted every output as %Y-%m-%dT%H:%M:%SZ. It did not call tz_convert('Asia/Kolkata').",
+      "utc_to_ist_offset": "+05:30",
+      "utc_records_converted_and_saved_as_ist": 0,
+      "correct_ist_timestamp_outputs_present": false,
+      "finding": "No UTC-to-IST conversion was performed. Current timestamps are UTC-labeled. If the original unzoned app timestamps represented IST, the cleaner incorrectly assigned them UTC without applying the required timezone interpretation."
+    }
+  },
+  "city_standardization": {
+    "standard_names": [
+      "Bengaluru",
+      "Mumbai",
+      "Gurugram",
+      "Hyderabad"
+    ],
+    "current_order_city_counts": {
+      "Bengaluru": 113958,
+      "Mumbai": 103165,
+      "Gurugram": 60389,
+      "Hyderabad": 59678
+    },
+    "current_city_values_only_standard_names": true,
+    "current_reference_city_values_only_standard_names": true,
+    "reference_counts": {
+      "customers": {
+        "Bengaluru": 14374,
+        "Mumbai": 12641,
+        "Gurugram": 7527,
+        "Hyderabad": 7458
+      },
+      "riders": {
+        "Bengaluru": 60,
+        "Mumbai": 60,
+        "Gurugram": 60,
+        "Hyderabad": 60
+      },
+      "stores": {
+        "Bengaluru": 7,
+        "Mumbai": 7,
+        "Gurugram": 7,
+        "Hyderabad": 7
+      }
+    },
+    "order_to_reference_city_mismatches": {
+      "customers": 0,
+      "stores": 0,
+      "riders": 0
+    },
+    "finding": "All four city names are standardized in the current orders and reference tables. The cleaning function preserves unknown city strings rather than rejecting them; none remain in the audited files."
+  },
+  "order_status_and_gmv": {
+    "raw_before_cleaning": {
+      "rows": 340249,
+      "refunded": 10128,
+      "cancelled": 8793,
+      "delivered": 321328,
+      "negative_gmv_rows": 10128,
+      "negative_gmv_refunded": 10128
+    },
+    "current_after_cleaning": {
+      "rows": 337190,
+      "refunded": 10055,
+      "cancelled": 8699,
+      "delivered": 318436,
+      "negative_gmv_rows": 10055,
+      "negative_gmv_refunded": 10055,
+      "negative_gmv_non_refund": 0,
+      "refunded_with_nonnegative_gmv": 0
+    },
+    "finding": "Negative GMV values are preserved on all remaining refunded orders. The 73-row decrease in refunds, 94-row decrease in cancellations, and 2892-row decrease in deliveries sum to the 3059 order rows removed during cleaning."
+  },
+  "duplicates": {
+    "raw_before_cleaning": {
+      "exact_duplicate_rows": 1133,
+      "duplicate_order_id_extra_rows": 3702,
+      "unique_order_ids": 336547,
+      "distinct_repeated_order_id_count": null,
+      "note": "The captured raw profile recorded order_id.duplicated().sum()=3702; it did not record the number of distinct IDs repeated."
+    },
+    "current_after_cleaning": {
+      "exact_duplicate_rows": 0,
+      "order_id_duplicate_extra_rows": 1543,
+      "rows_with_repeated_order_ids": 3086,
+      "distinct_repeated_order_ids": 1543,
+      "repeated_id_group_sizes": {
+        "appearing_once": 334104,
+        "appearing_twice": 1543
+      }
+    },
+    "finding": "Exact duplicate rows were removed, but repeated order_id values remain. They are non-identical rows and were not deduplicated by the cleaning process."
+  },
+  "row_counts_by_operation": [
+    {
+      "file": "orders.csv",
+      "operation": "Initial exact-row deduplication",
+      "before": 340249,
+      "removed": 1133,
+      "after": 339116
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Remove is_test=true after initial exact-row deduplication",
+      "before": 339116,
+      "removed": 911,
+      "after": 338205,
+      "detail": "Historical raw test count was 917; 6 test rows were included in the 1133 exact duplicates already removed."
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Remove orders with customer IDs absent from customers.csv",
+      "before": 338205,
+      "removed": 0,
+      "after": 338205,
+      "detail": "The raw invalid customer reference C_TEST_QA was among test orders removed in the preceding step."
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Normalize city, timestamp text, source_system, status, promo_code, is_test, and numeric types",
+      "before": 338205,
+      "removed": 0,
+      "after": 338205
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Remove rows with missing required numeric values",
+      "before": 338205,
+      "removed": 0,
+      "after": 338205
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Enforce store and rider references",
+      "before": 338205,
+      "removed": 0,
+      "after": 338205
+    },
+    {
+      "file": "orders.csv",
+      "operation": "Second exact-row deduplication after normalization",
+      "before": 338205,
+      "removed": 1015,
+      "after": 337190
+    },
+    {
+      "file": "customers.csv",
+      "operation": "City/date normalization and exact-row deduplication",
+      "before": 42000,
+      "removed": 0,
+      "after": 42000
+    },
+    {
+      "file": "riders.csv",
+      "operation": "City normalization and exact-row deduplication",
+      "before": 240,
+      "removed": 0,
+      "after": 240
+    },
+    {
+      "file": "stores.csv",
+      "operation": "City/boolean normalization and exact-row deduplication",
+      "before": 28,
+      "removed": 0,
+      "after": 28
+    },
+    {
+      "file": "experiment_assignment.csv",
+      "operation": "Date normalization and exact-row deduplication",
+      "before": 42000,
+      "removed": 0,
+      "after": 42000
+    },
+    {
+      "file": "cost_rider_by_hour.csv",
+      "operation": "No cleaning operation recorded",
+      "before": 24,
+      "removed": 0,
+      "after": 24
+    },
+    {
+      "file": "cost_sheet.json",
+      "operation": "No cleaning operation recorded",
+      "before": null,
+      "removed": 0,
+      "after": null,
+      "detail": "JSON configuration, not a row-based dataset."
+    }
+  ],
+  "current_quality_checks": {
+    "orders": {
+      "rows": 337190,
+      "is_test_true": 0,
+      "missing_promo_code": 278360,
+      "missing_delivered_minutes": 18754,
+      "missing_delivered_minutes_by_status": {
+        "CANCELLED": 8699,
+        "REFUNDED": 10055,
+        "DELIVERED": 0
+      },
+      "invalid_customer_references": 0,
+      "invalid_store_references": 0,
+      "invalid_rider_references": 0,
+      "invalid_timestamps": 0,
+      "discount_greater_than_gmv": 10055,
+      "discount_greater_than_gmv_explanation": "All such rows are refunds with negative GMV; do not treat as invalid without a business rule for refund representation."
+    },
+    "dimension_tables": {
+      "customers": {
+        "rows": 42000,
+        "duplicate_ids": 0,
+        "blank_cells": 0
+      },
+      "riders": {
+        "rows": 240,
+        "duplicate_ids": 0,
+        "blank_cells": 0
+      },
+      "stores": {
+        "rows": 28,
+        "duplicate_ids": 0,
+        "blank_cells": 0
+      },
+      "experiment_assignment": {
+        "rows": 42000,
+        "duplicate_customer_ids": 0,
+        "groups": {
+          "free_delivery": 21098,
+          "control": 20902
+        }
+      }
+    }
+  },
+  "raw_dataset_integrity": {
+    "pristine_baseline_available": false,
+    "raw_datasets_unchanged": false,
+    "verification": "The prior cleaning script writes customers.csv, riders.csv, stores.csv, experiment_assignment.csv, and orders.csv in place. Current files cannot be compared to originals because no original copies or pre-cleaning hashes exist. The two cost files were not written by the script, but their unchanged state cannot be independently hash-verified without a baseline.",
+    "current_file_sha256": {
+      "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+      "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+      "customers.csv": "0a23b77c754c860b84f6fd2f014997a4b002f4bd6d4f5e0891eed5abdd3d4cbc",
+      "experiment_assignment.csv": "72cbae046ed0fb93437b8e310a28ac46a9b657123373cac92fcd49a7deaa0089",
+      "orders.csv": "2fad32512d9f4445db96cb5e5bf0915ec270eed6576047fdd08bcab5a4084465",
+      "riders.csv": "f39258b74d944ef73488a0fcc7e3db6e8c4220e733e6bd9ab6a5bbcacacce0ac",
+      "stores.csv": "9e2f65c9d8296de077b7f224201336e7ad3235731acf2949f119fd780ba83eb2"
+    }
+  },
+  "missing_cleaning_steps_and_recommendations": [
+    {
+      "issue": "Timezone normalization",
+      "detail": "No UTC-to-IST conversion occurred. Timezone-naive app timestamps were parsed with utc=True and emitted with a Z suffix. Establish the source timezone contract, localize naive values appropriately, convert to the desired timezone, and retain an unambiguous offset."
+    },
+    {
+      "issue": "Repeated order IDs",
+      "detail": "1543 IDs remain duplicated across 3086 non-identical rows. Investigate whether these are legitimate revisions/refunds or duplicate business events; do not drop them without a documented key and rule."
+    },
+    {
+      "issue": "No source preservation or reproducible baseline",
+      "detail": "The process overwrote source CSVs and did not store original hashes or row-level change logs. Keep immutable raw inputs and write cleaned outputs separately for future audits."
+    },
+    {
+      "issue": "No full constraint validation",
+      "detail": "The cleaning code coerces numeric fields and removes nulls in required numeric columns, but does not validate all business constraints or schema domains. Add explicit checks for allowed statuses, nonnegative fees/discounts, discount semantics for refunds, and appropriate delivered-minute rules."
+    },
+    {
+      "issue": "Unknown city handling",
+      "detail": "The city normalizer maps known aliases but silently retains unknown values. Current data has only the four expected cities, but future unknown values should be surfaced for review."
+    },
+    {
+      "issue": "Missing values require explicit semantics",
+      "detail": "Current delivered_minutes are blank for all refunded/cancelled orders; this appears status-consistent. Missing promo_code values are retained as blanks in CSV after serialization; document whether these mean no promotion."
+    }
+  ]
+}

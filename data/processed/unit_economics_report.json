@@ -1,0 +1,296 @@
+{
+  "report_version": "1.0",
+  "created_at": "2026-12-23T20:44:37+05:30",
+  "analysis": "Unit economics since launch; no contribution-margin analysis beyond requested calculations.",
+  "analysis_window": {
+    "start_ist": "2026-09-28T00:00:00+05:30",
+    "end_date_inclusive": "2026-11-23",
+    "end_basis": "Latest calendar date represented by the complete input dataset.",
+    "latest_input_timestamp_ist": "2026-11-23T05:03:47+05:30",
+    "calendar_nights": 57
+  },
+  "source_files": {
+    "feature_orders": "data/processed/feature_engineered_orders.csv",
+    "stores": "data/raw/stores.csv",
+    "riders": "data/raw/riders.csv",
+    "rider_cost_mapping": "data/raw/cost_rider_by_hour.csv",
+    "cost_sheet": "data/raw/cost_sheet.json",
+    "sha256_before": {
+      "orders": "16e49fabdad25c7e820a2eeff6918fe56474b6111ef06baf320eb7f1fcfb48fd",
+      "stores": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc",
+      "riders": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+      "rider_costs": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+      "cost_sheet": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7"
+    },
+    "unchanged_after_calculation": true
+  },
+  "methodology": {
+    "eligible_orders": "DELIVERED only, with created_at >= 2026-09-28 00:00 IST. Refund and cancelled rows are excluded.",
+    "night_definition": "IST interval [00:00, 04:00); exactly 04:00 is Day.",
+    "net_revenue": "round(0.22 * (GMV - discount) + delivery_fee, 2), validated against feature net_revenue.",
+    "rider_cost": "Join by actual IST order_hour to rider_cost_per_order in the source mapping.",
+    "packaging": "?7 per delivered order.",
+    "night_store_cost": "?2,300 for every night-enabled store and every calendar night from launch through the inclusive data cutoff, even with zero delivered orders.",
+    "night_store_allocation": "Allocate each active store-night cost equally among delivered orders for that store/night in whole paisa; remainder paisa assigned by ascending order_id. Zero-delivered-order store-nights retain the full cost as unallocated overhead in total CM.",
+    "order_level_contribution": "The order-level CM column excludes unallocated zero-order-night overhead, because no order exists to receive it. Overall/city/store/Night totals include all overhead. CM per delivered order is total CM divided by all delivered orders.",
+    "hourly_unallocated_cost": "A ZERO_ORDER_NIGHT_OVERHEAD row carries unallocated cost without assigning it to a fabricated hour.",
+    "cancellations_and_refunds": "Excluded from delivered order-level economics; retained in source data and not counted as deliveries."
+  },
+  "source_costs": {
+    "gross_margin_on_goods": 0.22,
+    "packaging_cost_per_order_inr": 7.0,
+    "night_store_cost_per_enabled_store_night_inr": 2300.0,
+    "rider_cost_per_order_by_hour": {
+      "0": 58.0,
+      "1": 58.0,
+      "2": 58.0,
+      "3": 58.0,
+      "4": 42.0,
+      "5": 42.0,
+      "6": 34.0,
+      "7": 34.0,
+      "8": 34.0,
+      "9": 34.0,
+      "10": 34.0,
+      "11": 34.0,
+      "12": 34.0,
+      "13": 34.0,
+      "14": 34.0,
+      "15": 34.0,
+      "16": 34.0,
+      "17": 34.0,
+      "18": 34.0,
+      "19": 34.0,
+      "20": 34.0,
+      "21": 34.0,
+      "22": 42.0,
+      "23": 42.0
+    }
+  },
+  "metrics": {
+    "input_feature_rows": 335647,
+    "since_launch_status_counts": {
+      "DELIVERED": 173726,
+      "REFUNDED": 5710,
+      "CANCELLED": 4937
+    },
+    "delivered_orders_used": 173726,
+    "total_net_revenue_inr": 23403846.23,
+    "total_rider_cost_inr": 6728164.0,
+    "total_packaging_cost_inr": 1216082.0,
+    "total_night_store_cost_inr": 2097600.0,
+    "night_store_cost_allocated_to_delivered_orders_inr": 2060800.0,
+    "zero_order_night_store_cost_unallocated_inr": 36800.0,
+    "total_contribution_margin_inr": 13362000.23,
+    "contribution_margin_per_delivered_order_inr": 76.91,
+    "night_enabled_stores": 16,
+    "eligible_store_nights": 912,
+    "store_nights_with_delivered_night_orders": 896,
+    "zero_delivered_order_store_nights": 16
+  },
+  "night_day_comparison": [
+    {
+      "hour_band": "Night",
+      "delivered_orders": 29343,
+      "net_revenue_inr": 3336581.5,
+      "rider_cost_inr": 1701894.0,
+      "packaging_cost_inr": 205401.0,
+      "night_store_cost_allocated_inr": 2060800.0,
+      "unallocated_zero_order_night_cost_inr": 36800.0,
+      "total_night_store_cost_inr": 2097600.0,
+      "contribution_margin_inr": -668313.5,
+      "contribution_margin_per_order_inr": -22.78
+    },
+    {
+      "hour_band": "Day",
+      "delivered_orders": 144383,
+      "net_revenue_inr": 20067264.73,
+      "rider_cost_inr": 5026270.0,
+      "packaging_cost_inr": 1010681.0,
+      "night_store_cost_allocated_inr": 0,
+      "unallocated_zero_order_night_cost_inr": 0,
+      "total_night_store_cost_inr": 0,
+      "contribution_margin_inr": 14030313.73,
+      "contribution_margin_per_order_inr": 97.17
+    }
+  ],
+  "validation_checks": [
+    {
+      "check_name": "IST and hour/date",
+      "expected_result": "IST offsets and derived hours/dates consistent",
+      "actual_result": {
+        "IST_rows": 335647,
+        "input_rows": 335647,
+        "hour_mismatches": 0,
+        "date_mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Delivered only",
+      "expected_result": "Only delivered orders since launch in order output",
+      "actual_result": {
+        "used": 173726,
+        "delivered_since_launch": 173726,
+        "refunds_excluded": 5710,
+        "cancelled_excluded": 4937,
+        "non_delivered_output": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Unique order IDs",
+      "expected_result": "No duplicate IDs in canonical or delivered order data",
+      "actual_result": {
+        "canonical_duplicate_rows": 0,
+        "delivered_duplicate_rows": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Store-night zero-order coverage",
+      "expected_result": "All enabled stores x all nights in window, including zero-order nights",
+      "actual_result": {
+        "enabled_stores": 16,
+        "dates": 57,
+        "expected_nights": 912,
+        "rows": 912,
+        "zero_order_nights": 16
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Rider mapping",
+      "expected_result": "Full 0..23 map and no unmatched delivered order hours",
+      "actual_result": {
+        "mapping_hours": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "unmatched": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Rider cost reconciliation",
+      "expected_result": "Mapped row costs equal per-hour source rates x order counts",
+      "actual_result": {
+        "applied_inr": 6728164.0,
+        "recomputed_inr": 6728164.0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Packaging reconciliation",
+      "expected_result": "Delivered orders x source packaging rate",
+      "actual_result": {
+        "orders": 173726,
+        "rate_inr": 7.0,
+        "total_inr": 1216082.0,
+        "expected_inr": 1216082.0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Store-night cost reconciliation",
+      "expected_result": "Every eligible night charged and allocated + unallocated equals total",
+      "actual_result": {
+        "eligible_nights": 912,
+        "night_rate_inr": 2300.0,
+        "total_inr": 2097600.0,
+        "allocated_inr": 2060800.0,
+        "unallocated_zero_order_inr": 36800.0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Refund exclusion",
+      "expected_result": "Refund rows not counted as delivered",
+      "actual_result": {
+        "refunds_since_launch": 5710,
+        "refund_rows_in_unit_order_file": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "References and cities",
+      "expected_result": "Delivered order store/rider references resolve and cities agree",
+      "actual_result": {
+        "missing_store": 0,
+        "missing_rider": 0,
+        "city_mismatches": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Net revenue",
+      "expected_result": "Source formula 0.22*(GMV-discount)+fee (rounded to cents)",
+      "actual_result": {
+        "formula_mismatches": 0,
+        "total_inr": 23403846.23
+      },
+      "status": "PASS"
+    },
+    {
+      "check_name": "Contribution margin reconciliation",
+      "expected_result": "Revenue less all three cost categories; breakdowns reconcile",
+      "actual_result": {
+        "revenue": 23403846.23,
+        "rider": 6728164.0,
+        "packaging": 1216082.0,
+        "night_store": 2097600.0,
+        "total_cm": 13362000.23,
+        "cm_per_order": 76.91,
+        "by_city_cm": 13362000.23,
+        "by_store_cm": 13362000.23,
+        "by_hour_cm": 13362000.23
+      },
+      "status": "PASS"
+    }
+  ],
+  "overall_validation": "PASS",
+  "output_files": [
+    "unit_economics_orders.csv",
+    "unit_economics_by_hour.csv",
+    "unit_economics_by_city.csv",
+    "unit_economics_by_store.csv",
+    "store_night_cost_allocation.csv",
+    "unit_economics_report.json"
+  ],
+  "output_sha256": {
+    "unit_economics_orders.csv": "ba366a8165b1d00859e54e70997cd130639c2de89f2e17800c8f2aa836b4fb75",
+    "unit_economics_by_hour.csv": "c94976f13fce34e6aef67771785f6716e9d773b9b69dc6b04228643ab2c4a0bf",
+    "unit_economics_by_city.csv": "a2f10d9057b87364e991bbba999dbeea8e535fecd18e2ef5d84464d309da7080",
+    "unit_economics_by_store.csv": "cf494b2e012a55abb784dd4a49673ed3b882a72aab8196122bb4998ad296fbd1",
+    "store_night_cost_allocation.csv": "a6c06055b69b7c3d27eb3b7f06c682c79812678b54043fa653e95fa95dea7165"
+  },
+  "output_rows": {
+    "unit_economics_orders.csv": 173726,
+    "unit_economics_by_hour.csv": 25,
+    "unit_economics_by_city.csv": 4,
+    "unit_economics_by_store.csv": 28,
+    "store_night_cost_allocation.csv": 912
+  }
+}

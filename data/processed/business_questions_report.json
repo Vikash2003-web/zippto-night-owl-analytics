@@ -1,0 +1,195 @@
+{
+  "report_version": "1.0",
+  "scope": "Answers to the 12 original Zippto Night Owl business questions",
+  "source_files": [
+    "data/raw/questions.md",
+    "data/raw/orders.csv",
+    "data/processed/feature_engineered_orders.csv",
+    "data/processed/unit_economics_orders.csv",
+    "data/processed/store_night_cost_allocation.csv",
+    "data/processed/customers.csv",
+    "data/processed/experiment_assignment.csv",
+    "data/processed/cleaning_report.json",
+    "data/processed/order_reconciliation_report.json",
+    "data/processed/unit_economics_report.json"
+  ],
+  "common_definitions": {
+    "night_ist": "Orders placed in [00:00, 04:00) IST; 04:00 is Day.",
+    "since_launch": "Original order created_at on or after 2026-09-28 00:00 IST.",
+    "eligible_order_status": "DELIVERED, except Q2 and Q9 which also include the linked negative-GMV REFUNDED row.",
+    "refund_attribution": "Refund IDs end in -R and all 10,005 map one-to-one to an existing DELIVERED parent after removing that suffix. Refunds inherit the parent order's city, launch-cohort date, and night/day band. Refund rows have separate event timestamps; 33 refunds were recorded after launch for parent orders placed before launch and are excluded from the since-launch order cohort."
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "business_question": "How many delivered orders are there after cleaning (all 16 weeks)?",
+      "metric_definition": "Count all rows with status DELIVERED in feature_engineered_orders.csv, with no launch-date filter.",
+      "calculation_reference": "business_questions_queries.sql — Q1",
+      "result": {
+        "delivered_orders": 316981
+      },
+      "interpretation": "The cleaned canonical analytical dataset contains 316,981 delivered orders across the full dataset."
+    },
+    {
+      "id": "Q2",
+      "business_question": "What is the net GMV (GMV minus refunds) by city since launch? Rank the cities.",
+      "metric_definition": "For each city, sum GMV for delivered parent orders placed since launch and add the negative GMV of their linked refund rows. Cancelled orders are excluded. Refunds are attributed to the parent order's city and order cohort.",
+      "calculation_reference": "business_questions_queries.sql — Q2",
+      "result": {
+        "currency": "INR",
+        "cities_ranked": [
+          {"rank": 1, "city": "Bengaluru", "delivered_gmv": 32768928.70, "refund_gmv": -645156.96, "net_gmv": 32123771.74},
+          {"rank": 2, "city": "Mumbai", "delivered_gmv": 29750190.00, "refund_gmv": -586162.51, "net_gmv": 29164027.49},
+          {"rank": 3, "city": "Gurugram", "delivered_gmv": 17351666.92, "refund_gmv": -334294.26, "net_gmv": 17017372.66},
+          {"rank": 4, "city": "Hyderabad", "delivered_gmv": 17133019.82, "refund_gmv": -317167.30, "net_gmv": 16815852.52}
+        ],
+        "total_net_gmv": 95121024.41,
+        "refund_parent_orders_in_cohort": 5677
+      },
+      "interpretation": "Bengaluru has the highest net GMV since launch. Refunds are already negative values, so they are added once rather than subtracted a second time."
+    },
+    {
+      "id": "Q3",
+      "business_question": "What share of orders since launch are night orders (%)?",
+      "metric_definition": "Night delivered orders since launch divided by all delivered orders since launch, multiplied by 100.",
+      "calculation_reference": "business_questions_queries.sql — Q3",
+      "result": {
+        "night_delivered_orders": 29343,
+        "all_delivered_orders": 173726,
+        "share_percent": 16.8903906151
+      },
+      "interpretation": "Approximately 16.89% of delivered orders since launch were placed during the night window."
+    },
+    {
+      "id": "Q4",
+      "business_question": "What is the average order value (GMV) of night orders and day orders since launch?",
+      "metric_definition": "For DELIVERED orders since launch, sum GMV divided by order count, separately for night and day. GMV is before discounts and refunds.",
+      "calculation_reference": "business_questions_queries.sql — Q4",
+      "result": {
+        "currency": "INR",
+        "night": {"gmv": 13940154.26, "orders": 29343, "aov": 475.0759724636},
+        "day": {"gmv": 83063651.18, "orders": 144383, "aov": 575.3007707279}
+      },
+      "interpretation": "Average delivered-order GMV is lower at night (₹475.08) than during the day (₹575.30)."
+    },
+    {
+      "id": "Q5",
+      "business_question": "What is the on-time % (delivered within the promised minutes) for night and day orders since launch?",
+      "metric_definition": "Among DELIVERED orders since launch in each band, count delivered_minutes <= promised_minutes divided by delivered-order count, multiplied by 100.",
+      "calculation_reference": "business_questions_queries.sql — Q5",
+      "result": {
+        "night": {"on_time_orders": 23566, "delivered_orders": 29343, "on_time_percent": 80.3121698531},
+        "day": {"on_time_orders": 96136, "delivered_orders": 144383, "on_time_percent": 66.5840161238}
+      },
+      "interpretation": "Night deliveries have a higher observed on-time rate (80.31%) than day deliveries (66.58%)."
+    },
+    {
+      "id": "Q6",
+      "business_question": "What is the contribution margin per order for night and day orders since launch?",
+      "metric_definition": "Total contribution margin divided by delivered orders within each band. Contribution margin is net revenue less mapped rider cost, ₹7 packaging per delivered order, and all night-enabled store-night costs. All zero-order store-night overhead is included in Night.",
+      "calculation_reference": "business_questions_queries.sql — Q6; cross-checked against unit_economics_report.json",
+      "result": {
+        "currency": "INR_per_delivered_order",
+        "night": {"contribution_margin": -668313.50, "delivered_orders": 29343, "contribution_margin_per_order": -22.78},
+        "day": {"contribution_margin": 14030313.73, "delivered_orders": 144383, "contribution_margin_per_order": 97.17}
+      },
+      "interpretation": "Night orders average a negative contribution margin of ₹22.78, while day orders average a positive ₹97.17. Night includes ₹36,800 in zero-order store-night overhead."
+    },
+    {
+      "id": "Q7",
+      "business_question": "Which city has the most negative contribution margin per night order?",
+      "metric_definition": "For each city, sum night delivered-order contribution margin after allocated store-night costs, subtract that city's unallocated zero-order store-night overhead, then divide by that city's night delivered-order count.",
+      "calculation_reference": "business_questions_queries.sql — Q7",
+      "result": {
+        "currency": "INR_per_night_delivered_order",
+        "city_ranking_most_negative_first": [
+          {"city": "Hyderabad", "night_orders": 5061, "night_contribution_margin": -273095.96, "contribution_margin_per_night_order": -53.9608693934},
+          {"city": "Gurugram", "night_orders": 5239, "night_contribution_margin": -274580.07, "contribution_margin_per_night_order": -52.4107787746},
+          {"city": "Mumbai", "night_orders": 8973, "night_contribution_margin": -93621.68, "contribution_margin_per_night_order": -10.4337100189},
+          {"city": "Bengaluru", "night_orders": 10070, "night_contribution_margin": -27015.79, "contribution_margin_per_night_order": -2.6827994042}
+        ],
+        "most_negative_city": "Hyderabad"
+      },
+      "interpretation": "Hyderabad has the most negative night contribution margin per night order, at approximately -₹53.96. City costs include zero-order store-nights."
+    },
+    {
+      "id": "Q8",
+      "business_question": "What is the night repeat rate: of customers with at least one night order since launch, what percentage placed 2 or more?",
+      "metric_definition": "Distinct customers with at least two distinct DELIVERED night order IDs since launch divided by distinct customers with at least one such order, multiplied by 100.",
+      "calculation_reference": "business_questions_queries.sql — Q8",
+      "result": {
+        "customers_with_at_least_one_night_order": 8968,
+        "customers_with_two_or_more_night_orders": 7687,
+        "repeat_rate_percent": 85.7158786798
+      },
+      "interpretation": "Of customers who placed at least one night order, approximately 85.72% placed two or more."
+    },
+    {
+      "id": "Q9",
+      "business_question": "What is the refund rate (refunded GMV as % of GMV) for night and day orders since launch?",
+      "metric_definition": "For each parent order's band, absolute refunded GMV from linked negative-GMV refund rows divided by gross GMV of DELIVERED parent orders in the same since-launch cohort, multiplied by 100. Cancelled orders are excluded; refunds are not subtracted twice.",
+      "calculation_reference": "business_questions_queries.sql — Q9",
+      "result": {
+        "night": {"refunded_gmv": 378998.28, "delivered_gmv": 13940154.26, "refund_rows": 1357, "refund_rate_percent": 2.7187524107},
+        "day": {"refunded_gmv": 1503782.75, "delivered_gmv": 83063651.18, "refund_rows": 4320, "refund_rate_percent": 1.8103980846}
+      },
+      "interpretation": "Refunded GMV is 2.72% of night delivered GMV and 1.81% of day delivered GMV. Refunds are assigned to the original order's band, not the later refund-event timestamp."
+    },
+    {
+      "id": "Q10",
+      "business_question": "How many duplicate order rows did you remove?",
+      "metric_definition": "Report exact full-row duplicates removed during cleaning separately from verified cross-system duplicate source rows collapsed during canonical reconciliation. Exclude test-row filtering from duplicate counts.",
+      "calculation_reference": "Python/report calculation: cleaning_report.json duplicate_audit.raw_exact_duplicate_rows + duplicate_audit.canonicalized_exact_duplicate_rows_removed; reconciliation_metrics.cross_system_source_rows_collapsed.",
+      "result": {
+        "raw_exact_duplicate_rows_removed": 1133,
+        "post_standardization_exact_duplicate_rows_removed": 1015,
+        "exact_duplicate_rows_removed_during_cleaning": 2148,
+        "verified_cross_system_duplicate_rows_collapsed": 1543,
+        "total_duplicate_rows_removed_or_collapsed_across_pipeline": 3691,
+        "test_rows_removed_separately_after_deduplication": 911,
+        "note": "The 1,543 cross-system rows were not discarded as conflicts; each was a verified app/legacy_pos match on every business field and was represented once with both systems preserved in source_systems."
+      },
+      "interpretation": "The cleaning stage removed 2,148 exact duplicate rows. Canonicalization additionally collapsed 1,543 verified cross-system copies, for 3,691 duplicate rows removed or collapsed across the full pipeline. Test filtering is separate."
+    },
+    {
+      "id": "Q11",
+      "business_question": "How many raw rows have timestamps stamped in UTC?",
+      "metric_definition": "Count raw orders.csv records with UTC-stamped timestamps; the raw source audit classifies all legacy_pos rows as Z-stamped UTC and app rows as timezone-naive IST.",
+      "calculation_reference": "business_questions_queries.sql — Q11; cross-checked against cleaning_report.json timestamps.raw",
+      "result": {
+        "raw_utc_stamped_rows": 102224,
+        "source_system": "legacy_pos"
+      },
+      "interpretation": "There are 102,224 UTC-stamped raw rows."
+    },
+    {
+      "id": "Q12",
+      "business_question": "How many night orders per assigned user did free-delivery and control groups place since launch, and what is the percentage lift?",
+      "metric_definition": "Count DELIVERED night orders since launch for each assigned experiment group and divide by all distinct users assigned to that group, including users with zero qualifying orders. Lift = (free_delivery rate / control rate - 1) * 100.",
+      "calculation_reference": "business_questions_queries.sql — Q12",
+      "result": {
+        "control": {"night_orders": 13589, "assigned_users": 20902, "night_orders_per_assigned_user": 0.6501291742},
+        "free_delivery": {"night_orders": 15754, "assigned_users": 21098, "night_orders_per_assigned_user": 0.7467058489},
+        "percentage_lift_free_delivery_vs_control": 14.8549978189,
+        "unmatched_order_customers": 0
+      },
+      "interpretation": "The free-delivery group placed 0.7467 night orders per assigned user versus 0.6501 in control, a 14.85% positive lift. This is a descriptive comparison; no statistical significance test was requested."
+    }
+  ],
+  "validation": [
+    {"check_name": "Delivered order count", "expected_result": "Feature rows equal canonical delivered status count", "actual_result": "316981 feature rows; agrees with canonical reconciliation status counts", "status": "PASS"},
+    {"check_name": "Unique order IDs", "expected_result": "No repeated order IDs in canonical feature data", "actual_result": "0 duplicate order IDs", "status": "PASS"},
+    {"check_name": "IST and night boundary", "expected_result": "Use IST; Night is [00:00, 04:00)", "actual_result": "Derived using timezone-aware created_at converted to Asia/Kolkata; hour 4 is Day", "status": "PASS"},
+    {"check_name": "Delivered-only metrics", "expected_result": "Q1 and Q3-Q8/Q12 count delivered orders only", "actual_result": "Non-delivered statuses excluded; refunds included only as negative GMV for Q2/Q9", "status": "PASS"},
+    {"check_name": "Refund parent mapping", "expected_result": "Refund attribution supported by a unique delivered parent", "actual_result": "10,005/10,005 refund IDs end -R, map to one distinct delivered parent, and match parent city/store; no duplicate parent mappings", "status": "PASS"},
+    {"check_name": "Refund cohort and time band", "expected_result": "Since-launch and night/day reflect the original placed order", "actual_result": "5,677 refunds map to parent orders since launch; 33 refund events after launch have pre-launch parents and are excluded from the since-launch order cohort", "status": "PASS"},
+    {"check_name": "GMV and refund arithmetic", "expected_result": "Negative refund GMV counted once; refund rate uses positive refunded amount over delivered gross GMV", "actual_result": "Q2 adds negative refund values once; Q9 uses their absolute value over parent delivered GMV", "status": "PASS"},
+    {"check_name": "Unit economics reconciliation", "expected_result": "Night/day contribution margin agrees with the validated unit economics report and includes zero-order overhead", "actual_result": "Night -₹668,313.50 / 29,343 = -₹22.78; Day ₹14,030,313.73 / 144,383 = ₹97.17; ₹36,800 zero-order overhead included in Night", "status": "PASS"},
+    {"check_name": "City night-cost reconciliation", "expected_result": "Each city's night contribution includes its complete enabled store-night cost", "actual_result": "Each city includes 228 store-nights, ₹524,400 total cost, and ₹9,200 zero-order overhead", "status": "PASS"},
+    {"check_name": "Experiment denominator", "expected_result": "All assigned users included, including zero-order users", "actual_result": "21,098 free_delivery and 20,902 control users; 0 qualifying order customers unmatched", "status": "PASS"},
+    {"check_name": "Duplicate-count reconciliation", "expected_result": "Exact duplicates distinguished from cross-system collapses and test filtering", "actual_result": "2,148 exact duplicate rows removed; 1,543 cross-system rows collapsed; 911 test rows separately removed", "status": "PASS"},
+    {"check_name": "Raw UTC count", "expected_result": "Matches raw source-system timestamp audit", "actual_result": "102,224, matching cleaning_report.json", "status": "PASS"},
+    {"check_name": "Source preservation", "expected_result": "Input datasets remain unchanged", "actual_result": "SHA-256 checks match the existing reports for raw orders, feature orders, unit-economics orders, and processed reference inputs; only the three new business-question outputs were created", "status": "PASS"}
+  ],
+  "overall_validation": "PASS"
+}
